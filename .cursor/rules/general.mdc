@@ -1,0 +1,8 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+1. We are using Effect TS — be strict with using the best practices of Effect TS. Use the MCP server to help you.
+2. Do not run `bun run dev` because it runs a HTTP service that won't exit. Instead, assume these services are already running and you can make http requests to them if necessary to test.
