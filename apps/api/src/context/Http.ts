@@ -16,5 +16,15 @@ const router = HttpRouter.empty.pipe(
 export const HttpServerLive = (port: number) =>
   router.pipe(
     HttpServer.serve(),
-    Layer.provide(NodeHttpServer.layer(createServer, { port }))
+    Layer.provide(NodeHttpServer.layer(createServer, { port })),
+    Layer.tapErrorCause(() =>
+      Effect.sync(() => console.error(`App on port ${port} is closing`))
+    ),
+    Layer.tap(() =>
+      Effect.sync(() =>
+        console.log(
+          `🛜 App started on port ${port} - http://localhost:${port}/ping`
+        )
+      )
+    )
   );

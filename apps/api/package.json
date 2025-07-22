@@ -15,6 +15,7 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@effect/ai-openai": "^0.17.1",
     "@effect/platform": "^0.88.1",
     "@effect/platform-node": "^0.91.0",
     "effect": "^3.16.16"
