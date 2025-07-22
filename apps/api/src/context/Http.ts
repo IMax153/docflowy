@@ -7,8 +7,8 @@ const router = HttpRouter.empty.pipe(
   HttpRouter.get(
     "/ping",
     Effect.flatMap(
-      Effect.sync(() => console.log("[HTTP] GET /pong")),
-      () => HttpServerResponse.json({ message: "hello world" })
+      Effect.sync(() => console.log("🛜 GET /ping")),
+      () => HttpServerResponse.json({ message: "pong" })
     )
   )
 );
@@ -18,7 +18,7 @@ export const HttpServerLive = (port: number) =>
     HttpServer.serve(),
     Layer.provide(NodeHttpServer.layer(createServer, { port })),
     Layer.tapErrorCause(() =>
-      Effect.sync(() => console.error(`App on port ${port} is closing`))
+      Effect.sync(() => console.error(`🛜 App on port ${port} is closing`))
     ),
     Layer.tap(() =>
       Effect.sync(() =>
