@@ -1,0 +1,41 @@
+---
+description: Effect TS guidelines
+globs:
+alwaysApply: true
+---
+
+## Effect TS Style Guide (LLM Rules)
+
+This document defines consistent usage rules for Effect TS to guide both human developers and LLM agents.
+
+---
+
+### ✅ Preferred Styles
+
+* **Composition:** Use top-level `pipe(...)`
+* **Chaining multi-step effects:** Use `Effect.gen(function* (_) { ... })`
+* **Service access:** Use `yield* _(ServiceTag)` inside `Effect.gen`
+* **Logging:** Use `Effect.log(...)`, not `console.log`
+* **Layer construction:** Use `Layer.effect(...)` for dynamic setup
+
+---
+
+### ❌ Disallowed Patterns
+
+* `Effect.flatMap(a, f)` — use `pipe(a, Effect.flatMap(f))`
+* Mixing `pipe(...).pipe(...)` — use top-level `pipe(...)` throughout
+* `yield _(effect)` — must be `yield* _(effect)`
+* `.pipe(...)` on `Effect` — use top-level `pipe(...)`
+* `console.log(...)` — use `Effect.log(...)`
+
+---
+
+### 🧾 Notes
+
+* `Effect.withSpan(...)` should wrap the entire effect chain when tracing
+* For short chains, `pipe(a, b, c)` is clearer and preferred over nested flatMaps
+* Only use `.pipe(...)` if interacting with objects outside the `Effect` ecosystem
+
+---
+
+Keep the functional style pure, observable, and consistently readable for humans and LLMs.
