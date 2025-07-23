@@ -12,7 +12,7 @@ This document defines consistent usage rules for Effect TS to guide both human d
 
 ### ✅ Preferred Styles
 
-* **Composition:** Use top-level `pipe(...)`
+* **Composition:** Use top-level `pipe(...)` - unless it's only one method like `Layer.effect(...)`
 * **Chaining multi-step effects:** Use `Effect.gen(function* (_) { ... })`
 * **Service access:** Use `yield* _(ServiceTag)` inside `Effect.gen`
 * **Logging:** Use `Effect.log(...)`, not `console.log`
