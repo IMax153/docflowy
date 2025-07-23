@@ -1,4 +1,4 @@
-import { Effect, Layer } from "effect";
+import { Effect, Layer, pipe } from "effect";
 import { HttpRouter, HttpServer, HttpServerResponse } from "@effect/platform";
 import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
@@ -9,45 +9,35 @@ import {
   type LocalUploadRequest,
 } from "../app/handleLocalUpload.js";
 
-const router = HttpRouter.empty.pipe(
-  HttpRouter.get(
-    "/ping",
-    Effect.flatMap(
-      Effect.sync(() => console.log("🛜 GET /ping")),
-      () => HttpServerResponse.json({ message: "pong" })
-    )
-  ),
+const router = pipe(
+  HttpRouter.empty,
+  HttpRouter.get("/ping", HttpServerResponse.json({ message: "pong" })),
   HttpRouter.post(
     "/upload",
-    Effect.flatMap(
-      Effect.sync(() => console.log("🛜 POST /upload")),
-      () =>
-        Effect.gen(function* () {
-          const logger = yield* Logger;
+    Effect.gen(function* () {
+      yield* Effect.sync(() => console.log("🛜 POST /upload"));
 
-          yield* logger.info("Upload route called");
+      // Create a test file upload
+      const testFileContent =
+        "Hello, this is a test file uploaded via the API!";
+      const fileBuffer = Buffer.from(testFileContent, "utf8");
 
-          // Create a test file upload
-          const testFileContent =
-            "Hello, this is a test file uploaded via the API!";
-          const fileBuffer = Buffer.from(testFileContent, "utf8");
+      const uploadRequest: LocalUploadRequest = {
+        fileBuffer,
+        fileName: "test-file.txt",
+        contentType: "text/plain",
+      };
 
-          const uploadRequest: LocalUploadRequest = {
-            fileBuffer,
-            fileName: "test-file.txt",
-            contentType: "text/plain",
-          };
+      const result = yield* handleLocalUpload(uploadRequest);
 
-          const result = yield* handleLocalUpload(uploadRequest);
-
-          return HttpServerResponse.json(result);
-        })
-    )
+      return yield* HttpServerResponse.json(result);
+    })
   )
 );
 
 export const HttpServerLive = (port: number) =>
-  router.pipe(
+  pipe(
+    router,
     HttpServer.serve(),
     Layer.provide(NodeHttpServer.layer(createServer, { port })),
     Layer.tapErrorCause(() =>

@@ -2,12 +2,13 @@ import { Effect, Layer } from "effect";
 import { NodeRuntime } from "@effect/platform-node";
 import { makeLocalStorageLayer } from "./src/context/LocalStorage.js";
 import { handleLocalUpload } from "./src/app/handleLocalUpload.js";
-import { LoggerLive } from "./src/context/Logger.js";
+import { LoggerLive, Logger } from "./src/context/Logger.js";
 import * as os from "os";
 import * as path from "path";
 
 const testUpload = Effect.gen(function* () {
-  console.log("Testing file upload to Downloads folder...");
+  const logger = yield* Logger;
+  yield* logger.info("Testing file upload to Downloads folder...");
 
   // Create a test file
   const testContent = "Hello, this is a test file uploaded via the API!";
@@ -19,8 +20,8 @@ const testUpload = Effect.gen(function* () {
     contentType: "text/plain",
   });
 
-  console.log("Upload result:", result);
-  console.log(`File saved to: ${result.fileUrl}`);
+  yield* logger.info("Upload result:", { result });
+  yield* logger.info(`File saved to: ${result.fileUrl}`);
 });
 
 // Run the test with LocalStorage layer pointing to Downloads folder
