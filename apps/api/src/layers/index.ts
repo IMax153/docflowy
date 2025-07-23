@@ -9,12 +9,16 @@ import { DocMetaServiceLive } from "../context/DocMeta.js";
 import { LoggerLive } from "../context/Logger.js";
 import { ConfigLive } from "../config/index.js";
 import { HttpServerLive } from "../context/Http.js";
+import { makeLocalStorageLayer } from "../context/LocalStorage.js";
+import * as os from "os";
+import * as path from "path";
 
 // Only include working layers for now
 // Other services are placeholder implementations that throw errors
 export const AppLayer = Layer.mergeAll(
   ConfigLive,
   LoggerLive,
+  makeLocalStorageLayer(path.join(os.homedir(), "Downloads")),
   HttpServerLive(3000)
 );
 
