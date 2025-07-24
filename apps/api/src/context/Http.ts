@@ -2,12 +2,8 @@ import { Effect, Layer, pipe } from "effect";
 import { HttpRouter, HttpServer, HttpServerResponse } from "@effect/platform";
 import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
-import { FileStorage } from "./FileStorage.js";
 import { Logger } from "./Logger.js";
-import {
-  handleLocalUpload,
-  type LocalUploadRequest,
-} from "../app/handleLocalUpload.js";
+import { handleUpload, type handleUploadRequest } from "../app/handleUpload.js";
 
 const router = pipe(
   HttpRouter.empty,
@@ -22,13 +18,13 @@ const router = pipe(
         "Hello, this is a test file uploaded via the API!";
       const fileBuffer = Buffer.from(testFileContent, "utf8");
 
-      const uploadRequest: LocalUploadRequest = {
+      const uploadRequest: handleUploadRequest = {
         fileBuffer,
         fileName: "test-file.txt",
         contentType: "text/plain",
       };
 
-      const result = yield* handleLocalUpload(uploadRequest);
+      const result = yield* handleUpload(uploadRequest);
 
       return yield* HttpServerResponse.json(result);
     })
