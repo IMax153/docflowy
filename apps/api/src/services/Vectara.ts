@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as fsSync from "fs";
-import { Config } from "./config.js";
+import { Config } from "./Config.js";
 import { VectaraClient } from "vectara";
 
 export class Vectara extends Effect.Service<Vectara>()("Vectara", {

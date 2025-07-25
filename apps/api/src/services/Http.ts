@@ -6,32 +6,12 @@ import {
 } from "@effect/platform";
 import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
-import { handleUpload, type handleUploadRequest } from "../app/handleUpload.js";
+import { uploadHandler } from "../routes/upload.js";
 
 const router = pipe(
   HttpRouter.empty,
   HttpRouter.get("/ping", HttpServerResponse.json({ message: "pong" })),
-  HttpRouter.post(
-    "/upload",
-    Effect.gen(function* () {
-      yield* Effect.sync(() => console.log("🛜 POST /upload"));
-
-      // Create a test file upload
-      const testFileContent =
-        "Hello, this is a test file uploaded via the API!";
-      const fileBuffer = Buffer.from(testFileContent, "utf8");
-
-      const uploadRequest: handleUploadRequest = {
-        fileBuffer,
-        fileName: "test-file.txt",
-        contentType: "text/plain",
-      };
-
-      const result = yield* handleUpload(uploadRequest);
-
-      return yield* HttpServerResponse.json(result);
-    })
-  )
+  uploadHandler
 );
 
 export const HttpServer = (port: number) =>
