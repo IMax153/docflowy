@@ -1,5 +1,6 @@
 import { Effect, Layer, pipe } from "effect";
 import {
+  HttpMiddleware,
   HttpRouter,
   HttpServer as HttpServerPlatform,
   HttpServerResponse,
@@ -17,7 +18,7 @@ const router = pipe(
 export const HttpServer = (port: number) =>
   pipe(
     router,
-    HttpServerPlatform.serve(),
+    HttpServerPlatform.serve(HttpMiddleware.logger),
     Layer.provide(NodeHttpServer.layer(createServer, { port })),
     Layer.tapErrorCause(() =>
       Effect.sync(() => console.error(`🛜 App on port ${port} is closing`))
