@@ -1,8 +1,11 @@
 import { Effect, Layer, pipe } from "effect";
-import { HttpRouter, HttpServer, HttpServerResponse } from "@effect/platform";
+import {
+  HttpRouter,
+  HttpServer as HttpServerPlatform,
+  HttpServerResponse,
+} from "@effect/platform";
 import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
-import { Logger } from "./Logger.js";
 import { handleUpload, type handleUploadRequest } from "../app/handleUpload.js";
 
 const router = pipe(
@@ -31,10 +34,10 @@ const router = pipe(
   )
 );
 
-export const HttpServerLive = (port: number) =>
+export const HttpServer = (port: number) =>
   pipe(
     router,
-    HttpServer.serve(),
+    HttpServerPlatform.serve(),
     Layer.provide(NodeHttpServer.layer(createServer, { port })),
     Layer.tapErrorCause(() =>
       Effect.sync(() => console.error(`🛜 App on port ${port} is closing`))

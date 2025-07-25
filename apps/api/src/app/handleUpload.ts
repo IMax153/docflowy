@@ -1,6 +1,6 @@
 import { Effect } from "effect";
-import { Logger } from "../context/Logger.js";
-import { VectaraService } from "../context/Vectara.js";
+import { Logger } from "../services/Logger.js";
+import { VectaraService } from "../services/Vectara.js";
 import * as crypto from "crypto";
 import * as fs from "fs/promises";
 import * as path from "path";

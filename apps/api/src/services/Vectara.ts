@@ -1,32 +1,10 @@
-import { Effect, Context, Layer } from "effect";
-import * as fs from "fs/promises";
+import { Effect } from "effect";
 import * as fsSync from "fs";
-import { Config } from "../config/index.js";
+import { Config } from "./config.js";
 import { VectaraClient } from "vectara";
 
-// Vectara Service Definition
-export interface VectaraService {
-  uploadDocument: (docPath: string) => Effect.Effect<void, Error>;
-  search: (
-    query: string
-  ) => Effect.Effect<
-    Array<{ docId: string; score: number; text: string }>,
-    Error
-  >;
-  labelDocument: (
-    docId: string,
-    labels: string[]
-  ) => Effect.Effect<void, Error>;
-  getDocumentText: (docId: string) => Effect.Effect<string, Error>;
-}
-
-export const VectaraService =
-  Context.GenericTag<VectaraService>("VectaraService");
-
-// Live Layer Implementation
-export const VectaraLive = Layer.effect(
-  VectaraService,
-  Effect.gen(function* (_) {
+export class Vectara extends Effect.Service<Vectara>()("Vectara", {
+  effect: Effect.gen(function* (_) {
     const config = yield* _(Config);
 
     const client = new VectaraClient({ apiKey: config.vectara.apiKey });
@@ -65,5 +43,6 @@ export const VectaraLive = Layer.effect(
           return "";
         }),
     };
-  })
-);
+  }),
+  dependencies: [Config.Default],
+}) {}
