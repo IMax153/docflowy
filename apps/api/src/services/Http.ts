@@ -1,4 +1,4 @@
-import { Effect, Layer, pipe } from "effect";
+import { Effect, Layer, pipe, Cause } from "effect";
 import {
   HttpMiddleware,
   HttpRouter,
@@ -8,17 +8,34 @@ import {
 import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
 import { uploadHandler } from "../routes/upload.js";
+import { errorTestHandler } from "../routes/error-test.js";
 
+// Global error handling middleware
+const errorMiddleware = HttpMiddleware.make((app) =>
+  Effect.catchAllCause(app, (cause) => {
+    const trace = Cause.pretty(cause);
+    console.error("❌ HTTP Error caught by middleware", trace);
+    // this is required but 1000000% not working.
+    // if you want to return a custom error response to the client
+    // then you have to pipe it in the Effect.gen().pipe(Effect.catchAllCause(...))
+    // I think this is because the HttpRouter.[post/get] has it's own catchAllCause
+    // that closes the connection with the error. so we did not have time to capture it
+    return HttpServerResponse.json({}, { status: 12345 });
+  })
+);
+
+// Create router
 const router = pipe(
   HttpRouter.empty,
   HttpRouter.get("/ping", HttpServerResponse.json({ message: "pong" })),
-  uploadHandler
+  uploadHandler,
+  errorTestHandler
 );
 
 export const HttpServer = (port: number) =>
   pipe(
     router,
-    HttpServerPlatform.serve(HttpMiddleware.logger),
+    HttpServerPlatform.serve(errorMiddleware),
     Layer.provide(NodeHttpServer.layer(createServer, { port })),
     Layer.tapErrorCause(() =>
       Effect.sync(() => console.error(`🛜 App on port ${port} is closing`))
