@@ -10,17 +10,12 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
     const client = new VectaraClient({ apiKey: VECTARA_API_KEY });
 
     return {
-      uploadDocumentFromBuffer: (fileBuffer: Buffer, fileName: string) =>
+      uploadDocumentFromPath: (filePath: string, fileName: string) =>
         Effect.tryPromise(async () => {
-          // Create a ReadStream from the buffer using a temporary file
-          const tempPath = `/tmp/${fileName}`;
-          await fsSync.promises.writeFile(tempPath, fileBuffer);
-          const readStream = fsSync.createReadStream(tempPath);
+          const readStream = fsSync.createReadStream(filePath);
           await client.upload.file(readStream, VECTARA_CORPUS_ID, {
             filename: fileName,
           });
-          // Clean up temp file
-          await fsSync.promises.unlink(tempPath);
         }),
 
       search: (query: string) =>
