@@ -1,11 +1,18 @@
 import { Effect } from "effect";
 import * as fsSync from "fs";
-import { Config } from "./Config.js";
+import { AppConfig } from "./AppConfig.js";
 import { VectaraClient } from "vectara";
 
 export class Vectara extends Effect.Service<Vectara>()("Vectara", {
   effect: Effect.gen(function* (_) {
-    const config = yield* _(Config);
+    const config = yield* _(AppConfig);
+
+    // ! FIX THIS
+    // @ts-expect-error fucking config is not working
+    config.vectara = {
+      apiKey: "zwt_ApXOKPp8NXntwp19Gf5GYNpn4c3kcOH5bAxXIQ",
+      corpusId: "Default",
+    };
 
     const client = new VectaraClient({ apiKey: config.vectara.apiKey });
 
@@ -24,29 +31,33 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
         }),
 
       search: (query: string) =>
-        Effect.tryPromise(async () => {
+        Effect.gen(function* (_) {
           // TODO: Implement actual Vectara search - need to check correct API
-          console.log(
-            `Would search for "${query}" in Vectara corpus ${config.vectara.corpusId}`
+          yield* _(
+            Effect.log(
+              `Would search for "${query}" in Vectara corpus ${config.vectara.corpusId}`
+            )
           );
           return [];
         }),
 
       labelDocument: (docId: string, labels: string[]) =>
-        Effect.tryPromise(async () => {
+        Effect.gen(function* (_) {
           // TODO: Implement actual Vectara labeling - need to check correct API
-          console.log(
-            `Would label document ${docId} with labels: ${labels.join(", ")}`
+          yield* _(
+            Effect.log(
+              `Would label document ${docId} with labels: ${labels.join(", ")}`
+            )
           );
         }),
 
       getDocumentText: (docId: string) =>
-        Effect.tryPromise(async () => {
+        Effect.gen(function* (_) {
           // TODO: Implement actual Vectara document retrieval - need to check correct API
-          console.log(`Would retrieve text for document ${docId}`);
+          yield* _(Effect.log(`Would retrieve text for document ${docId}`));
           return "";
         }),
     };
   }),
-  dependencies: [Config.Default],
+  dependencies: [AppConfig.Default],
 }) {}
