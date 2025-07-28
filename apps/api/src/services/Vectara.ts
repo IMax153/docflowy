@@ -7,11 +7,6 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
     const VECTARA_API_KEY = yield* Config.string("VECTARA_API_KEY");
     const VECTARA_CORPUS_ID = yield* Config.string("VECTARA_CORPUS_ID");
 
-    yield* Effect.logInfo("🔍 Vectara service initialized", {
-      VECTARA_API_KEY,
-      VECTARA_CORPUS_ID,
-    });
-
     const client = new VectaraClient({ apiKey: VECTARA_API_KEY });
 
     return {
