@@ -6,7 +6,7 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "bun run --filter='*' dev",
+    "dev": "bun run --elide-lines=0 --no-truncate --filter='*' dev",
     "start": "bun run --filter='*' start",
     "build": "bun run --filter='*' build",
     "test": "bun run --filter='*' test",
