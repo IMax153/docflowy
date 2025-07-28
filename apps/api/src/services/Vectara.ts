@@ -1,20 +1,18 @@
-import { Effect } from "effect";
+import { Effect, Config } from "effect";
 import * as fsSync from "fs";
-import { AppConfig } from "./AppConfig.js";
 import { VectaraClient } from "vectara";
 
 export class Vectara extends Effect.Service<Vectara>()("Vectara", {
   effect: Effect.gen(function* (_) {
-    const config = yield* _(AppConfig);
+    const VECTARA_API_KEY = yield* Config.string("VECTARA_API_KEY");
+    const VECTARA_CORPUS_ID = yield* Config.string("VECTARA_CORPUS_ID");
 
-    // ! FIX THIS
-    // @ts-expect-error fucking config is not working
-    config.vectara = {
-      apiKey: "zwt_ApXOKPp8NXntwp19Gf5GYNpn4c3kcOH5bAxXIQ",
-      corpusId: "Default",
-    };
+    yield* Effect.logInfo("🔍 Vectara service initialized", {
+      VECTARA_API_KEY,
+      VECTARA_CORPUS_ID,
+    });
 
-    const client = new VectaraClient({ apiKey: config.vectara.apiKey });
+    const client = new VectaraClient({ apiKey: VECTARA_API_KEY });
 
     return {
       uploadDocumentFromBuffer: (fileBuffer: Buffer, fileName: string) =>
@@ -23,7 +21,7 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
           const tempPath = `/tmp/${fileName}`;
           await fsSync.promises.writeFile(tempPath, fileBuffer);
           const readStream = fsSync.createReadStream(tempPath);
-          await client.upload.file(readStream, config.vectara.corpusId, {
+          await client.upload.file(readStream, VECTARA_CORPUS_ID, {
             filename: fileName,
           });
           // Clean up temp file
@@ -35,7 +33,7 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
           // TODO: Implement actual Vectara search - need to check correct API
           yield* _(
             Effect.log(
-              `Would search for "${query}" in Vectara corpus ${config.vectara.corpusId}`
+              `Would search for "${query}" in Vectara corpus ${VECTARA_CORPUS_ID}`
             )
           );
           return [];
@@ -59,5 +57,4 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
         }),
     };
   }),
-  dependencies: [AppConfig.Default],
 }) {}
