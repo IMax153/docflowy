@@ -19,14 +19,18 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
         }),
 
       search: (query: string) =>
-        Effect.gen(function* (_) {
-          // TODO: Implement actual Vectara search - need to check correct API
-          yield* _(
-            Effect.log(
-              `Would search for "${query}" in Vectara corpus ${VECTARA_CORPUS_ID}`
-            )
-          );
-          return [];
+        Effect.tryPromise(async () => {
+          const response = await client.query({
+            query,
+            search: {
+              corpora: [
+                {
+                  corpusKey: VECTARA_CORPUS_ID,
+                },
+              ],
+            },
+          });
+          return response;
         }),
 
       labelDocument: (docId: string, labels: string[]) =>

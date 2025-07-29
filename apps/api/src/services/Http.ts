@@ -9,6 +9,7 @@ import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
 import { uploadHandler } from "../routes/upload.js";
 import { errorTestHandler } from "../routes/error-test.js";
+import { searchHandler } from "../routes/search.js";
 
 // Global error handling middleware
 const errorMiddleware = HttpMiddleware.make((app) =>
@@ -34,7 +35,8 @@ const router = pipe(
     })
   ),
   uploadHandler,
-  errorTestHandler
+  errorTestHandler,
+  searchHandler
 );
 
 export const HttpServer = (port: number) =>
