@@ -17,6 +17,7 @@ This document defines consistent usage rules for Effect TS to guide both human d
 * **Service access:** Use `yield* _(ServiceTag)` inside `Effect.gen`
 * **Logging:** Use `Effect.log(...)`, not `console.log`
 * **Layer construction:** Use `Layer.effect(...)` for dynamic setup
+* **Config** Always use `Config.string(VAR_NAME)`, do not use or create a service
 
 ---
 
