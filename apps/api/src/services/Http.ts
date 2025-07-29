@@ -1,5 +1,6 @@
-import { Effect, Layer, pipe, Cause, Config } from "effect";
+import { Effect, Layer, pipe, Config } from "effect";
 import {
+  HttpApiBuilder,
   HttpMiddleware,
   HttpRouter,
   HttpServer as HttpServerPlatform,
@@ -10,6 +11,8 @@ import { createServer } from "node:http";
 import { uploadHandler } from "../routes/upload.js";
 import { errorTestHandler } from "../routes/error-test.js";
 import { searchHandler } from "../routes/search.js";
+import { documentHandler } from "../routes/document.js";
+import { listDocumentsHandler } from "../routes/document.js";
 
 // Global error handling middleware
 const errorMiddleware = HttpMiddleware.make((app) =>
@@ -36,7 +39,9 @@ const router = pipe(
   ),
   uploadHandler,
   errorTestHandler,
-  searchHandler
+  searchHandler,
+  documentHandler,
+  listDocumentsHandler
 );
 
 export const HttpServer = (port: number) =>
