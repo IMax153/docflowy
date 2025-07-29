@@ -3,8 +3,7 @@ import { SearchRequest, SearchResult } from "./schema.js";
 
 export class SearchApi extends HttpApiGroup.make("search")
   .add(
-    HttpApiEndpoint.post("search", "/search")
-      .setPayload(SearchRequest)
+    HttpApiEndpoint.get("search", "/search")
       .addSuccess(SearchResult)
   )
-  .prefix("/search") {}
+  .prefix("/docs") {}

@@ -14,4 +14,4 @@ export class UploadApi extends HttpApiGroup.make("upload")
       )
       .addSuccess(UploadResult)
   )
-  .prefix("/upload") {}
+  .prefix("/docs") {}

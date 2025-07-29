@@ -10,8 +10,7 @@ export class SystemApi extends HttpApiGroup.make("system")
         message: Schema.String,
       })
     )
-  )
-  .prefix("/system") {}
+  ) {}
 
 // Export handlers
 export { pingHandler } from "./ping.js";

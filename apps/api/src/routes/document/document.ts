@@ -1,20 +1,15 @@
 import { Effect, Schema } from "effect";
 import { DocumentResponse } from "./schema.js";
 import { Vectara } from "../../services/Vectara.js";
-import { HttpServerRequest } from "@effect/platform";
+import { HttpRouter } from "@effect/platform";
 
 export const getDocumentHandler = (_: any) => {
   return Effect.gen(function* (_) {
     const vectara = yield* Vectara;
 
-    // Parse JSON body using the original approach
-    const body = yield* HttpServerRequest.schemaBodyJson(
-      Schema.Struct({
-        documentId: Schema.String,
-      })
-    );
-
-    const { documentId } = body;
+    // Get document ID from route parameters
+    const params = yield* HttpRouter.params;
+    const documentId = params.id;
 
     if (!documentId) {
       yield* Effect.log("❌ No document ID provided");

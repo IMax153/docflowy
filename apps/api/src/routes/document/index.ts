@@ -7,16 +7,15 @@ import {
 
 export class DocumentApi extends HttpApiGroup.make("document")
   .add(
-    HttpApiEndpoint.post("getDocument", "/document")
-      .setPayload(DocumentRequest)
+    HttpApiEndpoint.get("getDocument", "/:id")
       .addSuccess(DocumentResponse)
   )
   .add(
-    HttpApiEndpoint.get("listDocuments", "/documents").addSuccess(
+    HttpApiEndpoint.get("listDocuments", "/").addSuccess(
       DocumentsListResponse
     )
   )
-  .prefix("/document") {}
+  .prefix("/documents") {}
 
 // Export handlers
 export { getDocumentHandler } from "./document.js";
