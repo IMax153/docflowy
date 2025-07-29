@@ -1,27 +1,14 @@
 import { Effect } from "effect";
-import {
-  HttpRouter,
-  HttpServerResponse,
-  HttpServerRequest,
-} from "@effect/platform";
-import { Vectara } from "../services/Vectara.js";
+import { UploadResult } from "./schema.js";
+import { Vectara } from "../../services/Vectara.js";
+import { HttpServerRequest } from "@effect/platform";
 import * as crypto from "crypto";
 
-interface UploadResult {
-  success: boolean;
-  fileName: string;
-  fileUrl: string;
-  message: string;
-  contentType: string;
-  fileSize: number;
-}
-
-export const uploadHandler = HttpRouter.post(
-  "/upload",
-  Effect.gen(function* (_) {
+export const uploadHandler = (_: any) => {
+  return Effect.gen(function* (_) {
     const vectara = yield* Vectara;
 
-    // Parse multipart form data
+    // Parse multipart form data using the original approach
     const formData = yield* HttpServerRequest.persistedMultipart;
 
     // Find the file field
@@ -29,15 +16,20 @@ export const uploadHandler = HttpRouter.post(
 
     if (!fileField || !Array.isArray(fileField) || fileField.length === 0) {
       yield* Effect.log("❌ No file provided");
-      return yield* HttpServerResponse.json(
-        { success: false, message: "No file provided" },
-        { status: 400 }
-      );
+      return new UploadResult({
+        success: false,
+        fileName: "",
+        fileUrl: "",
+        message: "No file provided",
+        contentType: "",
+        fileSize: 0,
+      });
     }
 
     const persistedFile = fileField[0] as any;
     const fileName = persistedFile.name || "unknown-file";
     const contentType = persistedFile.contentType || "application/octet-stream";
+    const fileSize = persistedFile.size || 0; // Provide fallback for fileSize
 
     // Generate a unique filename to avoid conflicts
     const timestamp = Date.now();
@@ -51,18 +43,16 @@ export const uploadHandler = HttpRouter.post(
       fileName: uniqueFileName,
       originalName: fileName,
       contentType,
-      fileSize: persistedFile.size,
+      fileSize,
     });
 
-    const result: UploadResult = {
+    return new UploadResult({
       success: true,
       fileName,
       fileUrl: `vectara://${uniqueFileName}`,
       message: `File uploaded successfully to Vectara (${contentType})`,
       contentType,
-      fileSize: persistedFile.size,
-    };
-
-    return yield* HttpServerResponse.json(result);
-  })
-);
+      fileSize,
+    });
+  });
+};

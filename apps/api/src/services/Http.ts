@@ -1,53 +1,67 @@
 import { Effect, Layer, pipe, Config } from "effect";
 import {
+  HttpApi,
   HttpApiBuilder,
+  HttpApiSchema,
+  HttpApiSwagger,
   HttpMiddleware,
-  HttpRouter,
   HttpServer as HttpServerPlatform,
-  HttpServerResponse,
 } from "@effect/platform";
 import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
-import { uploadHandler } from "../routes/upload.js";
-import { errorTestHandler } from "../routes/error-test.js";
-import { searchHandler } from "../routes/search.js";
-import { documentHandler } from "../routes/document.js";
-import { listDocumentsHandler } from "../routes/document.js";
 
-// Global error handling middleware
-const errorMiddleware = HttpMiddleware.make((app) =>
-  Effect.catchAllCause(app, (cause) => {
-    console.error("❌ HTTP Error caught by middleware", cause.toJSON());
-    // this is required but 1000000% not working.
-    // if you want to return a custom error response to the client
-    // then you have to pipe it in the Effect.gen().pipe(Effect.catchAllCause(...))
-    // I think this is because the HttpRouter.[post/get] has it's own catchAllCause
-    // that closes the connection with the error. so we did not have time to capture it
-    return HttpServerResponse.json({ message: "error" }, { status: 201 });
-  })
+// Import API groups from their modular locations
+import { SearchApi } from "../routes/search/index.js";
+import { UploadApi } from "../routes/upload/index.js";
+import { DocumentApi } from "../routes/document/index.js";
+import { SystemApi } from "../routes/system/index.js";
+
+// Import handlers
+import { searchHandler } from "../routes/search/search.js";
+import { uploadHandler } from "../routes/upload/upload.js";
+import {
+  getDocumentHandler,
+  listDocumentsHandler,
+} from "../routes/document/index.js";
+import { pingHandler, errorTestHandler } from "../routes/system/index.js";
+
+// Main API
+class DocflowyApi extends HttpApi.make("docflowy")
+  .add(UploadApi)
+  .add(SearchApi)
+  .add(DocumentApi)
+  .add(SystemApi) {}
+
+// Implementation layers
+const UploadLive = HttpApiBuilder.group(DocflowyApi, "upload", (handlers) =>
+  handlers.handle("upload", uploadHandler)
 );
 
-// Create router
-const router = pipe(
-  HttpRouter.empty,
-  HttpRouter.get(
-    "/ping",
-    Effect.gen(function* (_) {
-      const port = yield* Config.string("PORT");
-      return yield* HttpServerResponse.json({ message: `pong`, port });
-    })
-  ),
-  uploadHandler,
-  errorTestHandler,
-  searchHandler,
-  documentHandler,
-  listDocumentsHandler
+const SearchLive = HttpApiBuilder.group(DocflowyApi, "search", (handlers) =>
+  handlers.handle("search", searchHandler)
+);
+
+const DocumentLive = HttpApiBuilder.group(DocflowyApi, "document", (handlers) =>
+  handlers
+    .handle("getDocument", getDocumentHandler)
+    .handle("listDocuments", listDocumentsHandler)
+);
+
+const SystemLive = HttpApiBuilder.group(DocflowyApi, "system", (handlers) =>
+  handlers.handle("ping", pingHandler).handle("errorTest", errorTestHandler)
+);
+
+const ApiLive = HttpApiBuilder.api(DocflowyApi).pipe(
+  Layer.provide([UploadLive, SearchLive, DocumentLive, SystemLive])
 );
 
 export const HttpServer = (port: number) =>
   pipe(
-    router,
-    HttpServerPlatform.serve(errorMiddleware),
+    HttpApiBuilder.serve(HttpMiddleware.logger),
+    Layer.provide(HttpApiSwagger.layer()),
+    Layer.provide(HttpApiBuilder.middlewareOpenApi()),
+    Layer.provide(ApiLive),
+    Layer.provide(HttpApiBuilder.middlewareCors()),
     Layer.provide(NodeHttpServer.layer(createServer, { port })),
     Layer.tapErrorCause(() =>
       Effect.sync(() => console.error(`🛜 App on port ${port} is closing`))
@@ -55,7 +69,7 @@ export const HttpServer = (port: number) =>
     Layer.tap(() =>
       Effect.sync(() =>
         console.log(
-          `🛜 App started on port ${port} - http://localhost:${port}/ping`
+          `🛜 App started on port ${port} - http://localhost:${port}/system/ping`
         )
       )
     )
