@@ -22,35 +22,59 @@ import {
   listDocumentsHandler,
 } from "../routes/document/index.js";
 import { pingHandler, errorTestHandler } from "../routes/system/index.js";
+import { AuthLive } from "./Auth.js";
 
-// Main API
-class DocflowyApi extends HttpApi.make("docflowy")
+// Construct the API definitions
+class API extends HttpApi.make("api")
   .add(UploadApi)
   .add(SearchApi)
   .add(DocumentApi)
   .add(SystemApi) {}
 
-// Implementation layers
-const UploadLive = HttpApiBuilder.group(DocflowyApi, "upload", (handlers) =>
+// ? API above has all the definitions for the API but no implementation
+// ? Below we create the implementation layers for the API
+
+const UploadRoutes = HttpApiBuilder.group(API, "upload", (handlers) =>
   handlers.handle("upload", uploadHandler)
 );
 
-const SearchLive = HttpApiBuilder.group(DocflowyApi, "search", (handlers) =>
+const SearchRoutes = HttpApiBuilder.group(API, "search", (handlers) =>
   handlers.handle("search", searchHandler)
 );
 
-const DocumentLive = HttpApiBuilder.group(DocflowyApi, "document", (handlers) =>
+const DocumentRoutes = HttpApiBuilder.group(API, "document", (handlers) =>
   handlers
     .handle("getDocument", getDocumentHandler)
     .handle("listDocuments", listDocumentsHandler)
 );
 
-const SystemLive = HttpApiBuilder.group(DocflowyApi, "system", (handlers) =>
+// ? Expose all the endpoint via console log
+function getApiEndpointMap() {
+  const result: Record<string, string> = {};
+  for (const [groupName, group] of Object.entries(API.groups)) {
+    for (const [endpointName, endpoint] of Object.entries(group.endpoints)) {
+      // endpoint should have .path and .method
+      if (endpoint && endpoint.path && endpoint.method) {
+        result[endpointName] = `${endpoint.method.toUpperCase()} ${
+          endpoint.path
+        }`;
+      }
+    }
+  }
+  return { ...result, spec: "GET /openapi.json" };
+}
+console.log("👉👉 Endpoints: ", getApiEndpointMap());
+
+const HelpersRoutes = HttpApiBuilder.group(API, "system", (handlers) =>
   handlers.handle("ping", pingHandler).handle("errorTest", errorTestHandler)
 );
 
-const ApiLive = HttpApiBuilder.api(DocflowyApi).pipe(
-  Layer.provide([UploadLive, SearchLive, DocumentLive, SystemLive])
+// ? No we can provide the implementations to the API, creating out complete ApiLive layer
+
+const ApiLive = pipe(
+  HttpApiBuilder.api(API),
+  Layer.provide(AuthLive),
+  Layer.provide([UploadRoutes, SearchRoutes, DocumentRoutes, HelpersRoutes])
 );
 
 const port = Effect.runSync(Config.string("PORT").pipe(Effect.map(Number)));

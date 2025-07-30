@@ -1,11 +1,5 @@
 import { Schema } from "effect";
 
-export class SearchRequest extends Schema.Class<SearchRequest>("SearchRequest")(
-  {
-    query: Schema.String,
-  }
-) {}
-
 export class SearchResult extends Schema.Class<SearchResult>("SearchResult")({
   success: Schema.Boolean,
   query: Schema.String,

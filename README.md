@@ -78,3 +78,11 @@ bun run test
 ## Contributing
 
 This project uses Effect-TS for functional programming patterns and type-safe error handling. Please follow the existing code patterns when contributing.
+
+## Test
+```sh
+# Upload
+curl -X POST http://localhost:3000/docs/upload -F "file=@README.md" -v
+
+# Search
+```

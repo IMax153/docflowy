@@ -1,39 +1,29 @@
-import { Effect, Schema } from "effect";
+import { Effect } from "effect";
+
 import { SearchResult } from "./schema.js";
 import { Vectara } from "../../services/Vectara.js";
-import { HttpServerRequest } from "@effect/platform";
 
-export const searchHandler = (request: any) => {
+export const searchHandler = (request: unknown) => {
   return Effect.gen(function* (_) {
     const vectara = yield* Vectara;
+    console.log("🥜", typeof request, request);
 
-    // Get query parameter from URL
-    const url = new URL(request.url, 'http://localhost');
-    const query = url.searchParams.get('q');
+    // @ts-expect-error - TODO: fix this
+    const question = request.urlParams.q;
 
-    if (!query) {
-      return new SearchResult({
-        success: false,
-        query: "",
-        results: [],
-        totalResults: 0,
-        message: "Query parameter 'q' is required",
-      });
-    }
-
-    yield* Effect.log(`🔍 Searching for: "${query}"`);
+    yield* Effect.log(`🔍 Searching for: "${question}"`);
 
     // Perform search using Vectara
-    const searchResponse = yield* vectara.search(query);
+    const searchResponse = yield* vectara.search(question);
 
     yield* Effect.log("✅ Search completed successfully", {
-      query: query,
+      query: question,
       resultsCount: (searchResponse as any).response?.length || 0,
     });
 
     return new SearchResult({
       success: true,
-      query: query,
+      query: question,
       results: (searchResponse as any).response || [],
       totalResults: (searchResponse as any).response?.length || 0,
       message: `Search completed successfully. Found ${
