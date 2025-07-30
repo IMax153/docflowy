@@ -18,17 +18,13 @@ export const searchHandler = (request: unknown) => {
 
     yield* Effect.log("✅ Search completed successfully", {
       query: question,
-      resultsCount: (searchResponse as any).response?.length || 0,
+      resultsCount: searchResponse.searchResults?.length || 0,
     });
 
     return new SearchResult({
       success: true,
       query: question,
-      results: (searchResponse as any).response || [],
-      totalResults: (searchResponse as any).response?.length || 0,
-      message: `Search completed successfully. Found ${
-        (searchResponse as any).response?.length || 0
-      } results.`,
+      result: searchResponse,
     });
   });
 };

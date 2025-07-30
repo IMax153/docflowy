@@ -51,6 +51,7 @@ export class Vectara extends Effect.Service<Vectara>()("Vectara", {
               ],
             },
           });
+          console.log("🐻", response);
           return response;
         }),
 
