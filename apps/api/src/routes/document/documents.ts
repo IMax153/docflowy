@@ -12,17 +12,17 @@ export const listDocumentsHandler = (_: any) => {
     const result = yield* Effect.gen(function* (_) {
       const documents = yield* vectara.listDocuments();
 
+      const documentsData = (documents as any)?.data || [];
+      
       yield* Effect.log("✅ Documents listed successfully", {
-        totalDocuments: (documents as any).data?.length || 0,
+        totalDocuments: documentsData.length,
       });
 
       return new DocumentsListResponse({
         success: true,
-        documents: (documents as any).data || [],
-        totalDocuments: (documents as any).data?.length || 0,
-        message: `Found ${
-          (documents as any).data?.length || 0
-        } documents in corpus.`,
+        documents: documentsData,
+        totalDocuments: documentsData.length,
+        message: `Found ${documentsData.length} documents in corpus.`,
       });
     }).pipe(
       Effect.catchAll((error) => {
