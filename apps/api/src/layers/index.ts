@@ -1,10 +1,10 @@
-import { Layer } from "effect";
+import { Layer, pipe } from "effect";
 import { Logger } from "../services/Logger.js";
 import { HttpServer } from "../services/Http.js";
 import { Vectara } from "../services/Vectara.js";
 
-export const ApiLayer = Layer.mergeAll(
-  HttpServer(3000)
-    .pipe(Layer.provide(Vectara.Default))
-    .pipe(Layer.provide(Logger.Default))
+export const ApiLayer = pipe(
+  HttpServer,
+  Layer.provide(Vectara.Default),
+  Layer.provide(Logger.Default)
 );

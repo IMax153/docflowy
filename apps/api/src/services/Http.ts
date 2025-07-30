@@ -2,10 +2,8 @@ import { Effect, Layer, pipe, Config } from "effect";
 import {
   HttpApi,
   HttpApiBuilder,
-  HttpApiSchema,
   HttpApiSwagger,
   HttpMiddleware,
-  HttpServer as HttpServerPlatform,
 } from "@effect/platform";
 import { NodeHttpServer } from "@effect/platform-node";
 import { createServer } from "node:http";
@@ -55,22 +53,23 @@ const ApiLive = HttpApiBuilder.api(DocflowyApi).pipe(
   Layer.provide([UploadLive, SearchLive, DocumentLive, SystemLive])
 );
 
-export const HttpServer = (port: number) =>
-  pipe(
-    HttpApiBuilder.serve(HttpMiddleware.logger),
-    Layer.provide(HttpApiSwagger.layer()),
-    Layer.provide(HttpApiBuilder.middlewareOpenApi()),
-    Layer.provide(ApiLive),
-    Layer.provide(HttpApiBuilder.middlewareCors()),
-    Layer.provide(NodeHttpServer.layer(createServer, { port })),
-    Layer.tapErrorCause(() =>
-      Effect.sync(() => console.error(`🛜 App on port ${port} is closing`))
-    ),
-    Layer.tap(() =>
-      Effect.sync(() =>
-        console.log(
-          `🛜 App started on port ${port} - http://localhost:${port}/system/ping`
-        )
+const port = Effect.runSync(Config.string("PORT").pipe(Effect.map(Number)));
+
+export const HttpServer = pipe(
+  HttpApiBuilder.serve(HttpMiddleware.logger),
+  Layer.provide(HttpApiSwagger.layer()),
+  Layer.provide(HttpApiBuilder.middlewareOpenApi()),
+  Layer.provide(HttpApiBuilder.middlewareCors()),
+  Layer.provide(ApiLive),
+  Layer.provide(NodeHttpServer.layer(createServer, { port })),
+  Layer.tapErrorCause(() =>
+    Effect.sync(() => console.error(`🛜 App on port ${port} is closing`))
+  ),
+  Layer.tap(() =>
+    Effect.sync(() =>
+      console.log(
+        `🛜 App started on port ${port} - http://localhost:${port}/ping`
       )
     )
-  );
+  )
+);
