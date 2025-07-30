@@ -3,6 +3,10 @@ import { Config, Layer } from "effect";
 
 export const OpenAI = OpenAiClient.layerConfig({
   apiKey: Config.redacted("OPENAI_API_KEY"),
+  // transformClient: HttpClient.retryTransient({
+  //   times: 3,
+  //   schedule: Schedule.exponential(500)
+  // })
 });
 
 export const OpenAILive = OpenAiCompletions.layerCompletions({
