@@ -32,6 +32,7 @@ class API extends HttpApi.make("api")
   .add(SystemApi) {}
 
 // ? API above has all the definitions for the API but no implementation
+/// -------------------------------------------------------------
 // ? Below we create the implementation layers for the API
 
 const UploadRoutes = HttpApiBuilder.group(API, "upload", (handlers) =>
@@ -73,8 +74,13 @@ const HelpersRoutes = HttpApiBuilder.group(API, "system", (handlers) =>
 
 const ApiLive = pipe(
   HttpApiBuilder.api(API),
-  Layer.provide(AuthLive),
-  Layer.provide([UploadRoutes, SearchRoutes, DocumentRoutes, HelpersRoutes])
+  Layer.provide([
+    AuthLive,
+    UploadRoutes,
+    SearchRoutes,
+    DocumentRoutes,
+    HelpersRoutes,
+  ])
 );
 
 const port = Effect.runSync(Config.string("PORT").pipe(Effect.map(Number)));

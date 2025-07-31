@@ -1,12 +1,10 @@
 import { Effect } from "effect";
-
 import { SearchResult } from "./schema.js";
 import { Vectara } from "../../services/Vectara.js";
 
 export const searchHandler = (request: unknown) => {
   return Effect.gen(function* (_) {
     const vectara = yield* Vectara;
-    console.log("🥜", typeof request, request);
 
     // @ts-expect-error - TODO: fix this
     const question = request.urlParams.q;
