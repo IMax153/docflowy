@@ -14,9 +14,8 @@
     "api:start": "bun run --filter=api start"
   },
   "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
+    "@effect/language-service": "^0.35.2",
+    "@types/bun": "latest",
+    "typescript": "^5.9.2"
   }
 }

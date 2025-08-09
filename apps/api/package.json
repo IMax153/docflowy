@@ -8,19 +8,16 @@
     "dev": "bun run --env-file=../../.env --watch src/main.ts",
     "test": "vitest"
   },
-  "devDependencies": {
-    "@types/bun": "latest",
-    "vitest": "^2.1.4",
-    "@effect/vitest": "^0.25.0"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  },
   "dependencies": {
     "@effect/ai-openai": "^0.17.1",
     "@effect/platform": "^0.88.1",
     "@effect/platform-node": "^0.91.0",
+    "@effect/experimental": "^0.54.4",
     "effect": "^3.16.16",
     "vectara": "^0.1.8"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.4",
+    "@effect/vitest": "^0.25.0"
   }
 }
